@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Database setup · ShopEase{% endblock %}
+{% block content %}
+<section class="container">
+  <article class="panel setup-panel">
+    <p class="eyebrow">Database</p>
+    <h1>ShopEase needs MongoDB Atlas</h1>
+    <p>{{ message }}</p>
+    <ol>
+      <li>In MongoDB Atlas, create a free cluster, a database user, and allow your IP address.</li>
+      <li>Copy <code>.env.example</code> to <code>.env</code> in the OnlineShopping folder.</li>
+      <li>Set <code>MONGO_URI</code> to your connection string and set a long <code>SECRET_KEY</code>.</li>
+      <li>Run <code>python seed_products.py</code>, then <code>python app.py</code>.</li>
+    </ol>
+    <p class="help">The connection string stays in <code>.env</code>. It is not written into the source code.</p>
+  </article>
+</section>
+{% endblock %}

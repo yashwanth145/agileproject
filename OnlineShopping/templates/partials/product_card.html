@@ -1,0 +1,37 @@
+<article class="product-card" data-testid="product-card" data-price="{{ product.selling_price }}">
+  <a class="product-media" href="{{ url_for('catalog.product_detail', product_id=product.id) }}">
+    {% if product.discount %}
+    <span class="discount-badge">{{ product.discount }}% off</span>
+    {% endif %}
+    <img src="{{ product.image or url_for('static', filename='images/placeholder.svg') }}" alt="{{ product.name }}">
+  </a>
+  <div class="product-body">
+    <p class="product-category" data-testid="product-category">{{ product.category }}</p>
+    <h3><a href="{{ url_for('catalog.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+    <div class="rating" aria-label="Rated {{ '%.1f'|format(product.rating) }} out of 5">
+      {% for star in product.stars %}
+      <i class="bi {% if star == 'full' %}bi-star-fill{% elif star == 'half' %}bi-star-half{% else %}bi-star{% endif %}" aria-hidden="true"></i>
+      {% endfor %}
+      <span>{{ '%.1f'|format(product.rating) }}</span>
+    </div>
+    <div class="price-row">
+      <strong>{{ product.selling_price|inr }}</strong>
+      {% if product.discount %}
+      <s>{{ product.price|inr }}</s>
+      {% endif %}
+    </div>
+    <p class="stock {{ product.stock_class }}">{{ product.stock_label }}</p>
+    <div class="card-actions">
+      {% if product.stock > 0 %}
+      <form method="post" action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="quantity" value="1">
+        <button class="btn btn-accent" type="submit" data-testid="add-to-cart">Add to Cart</button>
+      </form>
+      {% else %}
+      <button class="btn btn-accent" type="button" disabled>Out of stock</button>
+      {% endif %}
+      <a class="btn btn-ghost" data-testid="view-details" href="{{ url_for('catalog.product_detail', product_id=product.id) }}">View Details</a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page not found · ShopEase{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="empty-state setup-panel">
+    <i class="bi bi-compass"></i>
+    <h1>That page is not in the shop</h1>
+    <p>The link may be outdated, or the product may have been removed.</p>
+    <a class="btn btn-accent" href="{{ url_for('main.index') }}">Back to home</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Orders · ShopEase{% endblock %}
+{% block content %}
+<section class="container page-title">
+  <h1>My orders</h1>
+  <p>These are the orders placed from your account. Other customers cannot open them.</p>
+</section>
+<section class="container" style="padding-bottom:2.5rem;">
+  {% if orders %}
+  {% for order in orders %}
+  <article class="order-card" data-testid="order-row">
+    <div class="order-top">
+      <div>
+        <p class="help" style="margin:0;">Order ID</p>
+        <h2 style="font-size:1.15rem;margin:0;"><a href="{{ url_for('orders.order_detail', order_id=order.order_number) }}">{{ order.order_number }}</a></h2>
+        <p class="help" style="margin:0;">{{ order.date_label }}</p>
+      </div>
+      <div style="text-align:right;">
+        <span class="status">{{ order.status }}</span>
+        <p style="margin:0.35rem 0 0;"><strong>{{ order.total_amount|inr }}</strong></p>
+      </div>
+    </div>
+    {% for item in order["items"] %}
+    <div class="mini-item">
+      <img src="{{ item.image or url_for('static', filename='images/placeholder.svg') }}" alt="">
+      <div>
+        <strong>{{ item.name }}</strong>
+        <p class="help" style="margin:0;">Quantity {{ item.quantity }}</p>
+      </div>
+    </div>
+    {% endfor %}
+    <p class="help" style="margin-top:0.8rem;">
+      Deliver to {{ order.delivery_address.name }}, {{ order.delivery_address.address }},
+      {{ order.delivery_address.city }}, {{ order.delivery_address.state }} {{ order.delivery_address.postal_code }}.
+      Payment: {{ order.payment_method }}.
+    </p>
+  </article>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-receipt"></i>
+    <h2>No orders yet</h2>
+    <p>When you place a cash-on-delivery order, it will be listed here.</p>
+    <a class="btn btn-accent" href="{{ url_for('catalog.products') }}">Continue shopping</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

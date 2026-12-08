@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Cart · ShopEase{% endblock %}
+{% block content %}
+<section class="container page-title">
+  <h1>Your cart</h1>
+  <p>Quantities stay within the stock currently available. Totals are calculated on the server.</p>
+</section>
+<section class="container">
+  {% if lines %}
+  <div class="cart-layout">
+    <div class="panel">
+      {% for line in lines %}
+      <article class="cart-line">
+        <img src="{{ line.image or url_for('static', filename='images/placeholder.svg') }}" alt="">
+        <div>
+          <h2 style="font-size:1.05rem;margin:0;">{{ line.name }}</h2>
+          <p class="help" style="margin:0;">{{ line.category }} · {{ line.unit_price|inr }} each</p>
+          <form class="qty-form" method="post" action="{{ url_for('cart.update_cart') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="product_id" value="{{ line.id }}">
+            <button class="btn-decrease" type="submit" name="action" value="decrease" aria-label="Decrease quantity of {{ line.name }}" {% if line.quantity <= 1 %}disabled{% endif %}>−</button>
+            <input data-testid="cart-qty" name="quantity" value="{{ line.quantity }}" inputmode="numeric" aria-label="Quantity for {{ line.name }}">
+            <button class="btn-increase" type="submit" name="action" value="increase" aria-label="Increase quantity of {{ line.name }}" {% if line.quantity >= line.stock %}disabled{% endif %}>+</button>
+            <button class="btn-update" type="submit" name="action" value="set">Update</button>
+          </form>
+          <form method="post" action="{{ url_for('cart.remove_from_cart', product_id=line.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-remove" type="submit" data-testid="remove-item">Remove</button>
+          </form>
+        </div>
+        <div class="line-price">
+          <span class="help">Subtotal</span>
+          <strong data-testid="line-subtotal">{{ line.subtotal|inr }}</strong>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <aside class="summary-card">
+      <h2>Summary</h2>
+      {% for line in lines %}
+      <div class="summary-line"><span>{{ line.name }} × {{ line.quantity }}</span><span>{{ line.subtotal|inr }}</span></div>
+      {% endfor %}
+      <div class="total-line"><span>Total</span><strong id="cart-total" data-testid="cart-total">{{ total|inr }}</strong></div>
+      <p class="help">Delivery is free in this demonstration. Payment is collected as cash on delivery.</p>
+      <a class="btn btn-accent" href="{{ url_for('orders.checkout') }}">Proceed to Checkout</a>
+      <a class="btn btn-ghost" href="{{ url_for('catalog.products') }}" style="margin-top:0.5rem;">Continue Shopping</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-state" data-testid="empty-cart">
+    <i class="bi bi-bag"></i>
+    <h2>Your cart is empty</h2>
+    <p>Add a product from the shop and it will show up here with its price and quantity.</p>
+    <a class="btn btn-accent" href="{{ url_for('catalog.products') }}">Continue Shopping</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}Search results{% elif category %}{{ category }}{% else %}Shop{% endif %} · ShopEase{% endblock %}
+{% block content %}
+<section class="container page-title">
+  <h1>{% if q %}Results for “{{ q }}”{% elif category %}{{ category }}{% else %}Shop{% endif %}</h1>
+  <p>{% if total == 1 %}1 product{% else %}{{ total }} products{% endif %}{% if category %} in {{ category }}{% endif %}.</p>
+</section>
+<section class="container catalog-layout">
+  <aside class="panel filter-card">
+    <h2>Categories</h2>
+    <nav class="filter-links" aria-label="Product categories">
+      <a data-category="" class="{{ 'active' if not category else '' }}" href="{{ url_for('catalog.products', q=q or none, sort=sort, min_price=min_price or none, max_price=max_price or none) }}">All products</a>
+      {% for item in categories %}
+      <a data-category="{{ item }}" class="{{ 'active' if category == item else '' }}" href="{{ url_for('catalog.products', category=item, q=q or none, sort=sort, min_price=min_price or none, max_price=max_price or none) }}">{{ item }}</a>
+      {% endfor %}
+    </nav>
+    <form id="catalog-search-form" method="get" action="{{ url_for(request.endpoint) }}">
+      {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+      <div class="field">
+        <label for="catalog-search">Search</label>
+        <input class="form-control" id="catalog-search" type="search" name="q" value="{{ q }}" placeholder="Try NovaPhone">
+      </div>
+      <div class="field">
+        <label>Price (₹)</label>
+        <div class="price-pair">
+          <input class="form-control" type="number" min="0" name="min_price" value="{{ min_price }}" aria-label="Minimum price" placeholder="Min">
+          <input class="form-control" type="number" min="0" name="max_price" value="{{ max_price }}" aria-label="Maximum price" placeholder="Max">
+        </div>
+      </div>
+      <div class="field">
+        <label for="sort">Sort</label>
+        <select class="form-select" id="sort" name="sort" data-auto-submit>
+          <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Newest</option>
+          <option value="popularity" {{ 'selected' if sort == 'popularity' else '' }}>Popularity</option>
+          <option value="price_asc" {{ 'selected' if sort == 'price_asc' else '' }}>Price: low to high</option>
+          <option value="price_desc" {{ 'selected' if sort == 'price_desc' else '' }}>Price: high to low</option>
+        </select>
+      </div>
+      <button class="btn btn-accent" type="submit">Apply filters</button>
+      <a class="btn btn-ghost" href="{{ url_for('catalog.products') }}" style="margin-top:0.5rem;">Clear</a>
+    </form>
+  </aside>
+  <div>
+    {% if products %}
+    <div class="product-grid catalog-grid">
+      {% for product in products %}
+      {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if page > 1 %}
+      <a href="{{ url_for(request.endpoint, page=page-1, q=q or none, category=category or none, sort=sort, min_price=min_price or none, max_price=max_price or none) }}">Previous</a>
+      {% endif %}
+      {% for number in range(1, pages + 1) %}
+      {% if number == page %}
+      <span class="active" aria-current="page">{{ number }}</span>
+      {% else %}
+      <a href="{{ url_for(request.endpoint, page=number, q=q or none, category=category or none, sort=sort, min_price=min_price or none, max_price=max_price or none) }}">{{ number }}</a>
+      {% endif %}
+      {% endfor %}
+      {% if page < pages %}
+      <a href="{{ url_for(request.endpoint, page=page+1, q=q or none, category=category or none, sort=sort, min_price=min_price or none, max_price=max_price or none) }}">Next</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-search"></i>
+      <h2>No products match</h2>
+      <p>Try another search, a wider price range, or a different category. If the catalog is empty, run <code>python seed_products.py</code>.</p>
+      <a class="btn btn-accent" href="{{ url_for('catalog.products') }}">Browse all products</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

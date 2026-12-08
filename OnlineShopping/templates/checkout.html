@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Checkout · ShopEase{% endblock %}
+{% block content %}
+<section class="container page-title">
+  <h1>Checkout</h1>
+  <p>Enter the delivery details. The total below is calculated from the cart on the server.</p>
+</section>
+<section class="container checkout-layout">
+  <form id="checkout-form" class="panel" method="post" action="{{ url_for('orders.place_order') }}" novalidate>
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+    <div class="field">
+      <label for="name">Customer name</label>
+      {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), id="name", autocomplete="name") }}
+      {% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="field">
+      <label for="phone">Contact number</label>
+      {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), id="phone", autocomplete="tel", placeholder="9876543210") }}
+      {% for error in form.phone.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="field">
+      <label for="address">Delivery address</label>
+      {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), id="address", rows="3", autocomplete="street-address") }}
+      {% for error in form.address.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="price-pair">
+      <div class="field">
+        <label for="city">City</label>
+        {{ form.city(class="form-control" + (" is-invalid" if form.city.errors else ""), id="city", autocomplete="address-level2") }}
+        {% for error in form.city.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        {{ form.state(class="form-control" + (" is-invalid" if form.state.errors else ""), id="state", autocomplete="address-level1") }}
+        {% for error in form.state.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="field">
+      <label for="postal_code">Postal code</label>
+      {{ form.postal_code(class="form-control" + (" is-invalid" if form.postal_code.errors else ""), id="postal_code", autocomplete="postal-code") }}
+      {% for error in form.postal_code.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <fieldset>
+      <legend class="field" style="font-weight:700;">Payment</legend>
+      {% for option in form.payment_method %}
+      <label class="pay-option">
+        {{ option(checked=true) }}
+        <span>
+          <strong>Cash on Delivery</strong>
+          <small>Pay when the order arrives. No card or payment gateway is used in this demonstration.</small>
+        </span>
+      </label>
+      {% endfor %}
+      {% for error in form.payment_method.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </fieldset>
+    <button id="place-order" class="btn btn-accent" type="submit">Place order</button>
+  </form>
+  <aside class="summary-card">
+    <h2>Order summary</h2>
+    {% for line in lines %}
+    <div class="summary-line">
+      <span>{{ line.name }} × {{ line.quantity }}</span>
+      <span>{{ line.subtotal|inr }}</span>
+    </div>
+    {% endfor %}
+    <div class="total-line"><span>Total</span><strong>{{ total|inr }}</strong></div>
+    <p class="help">Placing the order reserves the stock and saves this delivery address on your account's order.</p>
+  </aside>
+</section>
+{% endblock %}

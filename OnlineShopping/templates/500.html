@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · ShopEase{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="empty-state setup-panel">
+    <i class="bi bi-exclamation-circle"></i>
+    <h1>Something went wrong</h1>
+    <p>The request could not be completed. Please try again. If you are developing locally, check the terminal for the error.</p>
+    <a class="btn btn-accent" href="{{ url_for('main.index') }}">Back to home</a>
+  </div>
+</section>
+{% endblock %}
